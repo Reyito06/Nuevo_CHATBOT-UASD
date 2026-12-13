@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chatbot Inteligente UASD</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#eef2f7;color:#17243a;
+}
+header{
+ background:#092f59;color:white;
+ padding:22px;text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0}
+.contenedor{
+ max-width:850px;margin:25px auto;
+ background:white;border-radius:14px;
+ box-shadow:0 4px 18px #0002;overflow:hidden;
+}
+.info{padding:20px;background:#f6f8fb}
+.info h3{margin-top:0}
+.preguntas{display:flex;flex-wrap:wrap;gap:9px}
+.preguntas button{
+ background:#e4edf8;color:#123b67;
+ border:1px solid #c5d7eb;border-radius:20px;
+ padding:10px;cursor:pointer;
+}
+#chat{
+ height:370px;overflow-y:auto;
+ padding:20px;background:white;
+}
+.mensaje{
+ padding:12px 15px;margin:10px 0;
+ border-radius:12px;max-width:85%;
+ line-height:1.5;white-space:pre-wrap;
+}
+.usuario{background:#dcecff;margin-left:auto}
+.bot{background:#edf0f4;margin-right:auto}
+.escribir{
+ display:flex;gap:10px;padding:15px;
+ border-top:1px solid #ddd;
+}
+input{
+ flex:1;min-width:0;padding:14px;
+ border:1px solid #bbb;border-radius:8px;
+ font-size:15px;
+}
+.enviar{
+ background:#0b4d87;color:white;
+ border:0;border-radius:8px;
+ padding:12px 22px;cursor:pointer;
+}
+.enviar:disabled{opacity:.5}
+footer{text-align:center;padding:15px;color:#667}
+@media(max-width:600px){
+ .contenedor{margin:10px}
+ #chat{height:400px}
+ .mensaje{max-width:95%}
+ .enviar{padding:10px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 Chatbot Inteligente UASD</h1>
+<p>Asistente para consultar el Estatuto Orgánico</p>
+</header>
+
+<div class="contenedor">
+ <div class="info">
+  <h3>¿Qué deseas consultar?</h3>
+  <p>Selecciona una pregunta o escribe tu propia consulta.</p>
+  <div class="preguntas">
+   <button onclick="sugerir('¿Qué es la UASD?')">¿Qué es la UASD?</button>
+   <button onclick="sugerir('¿Cuál es la misión de la UASD?')">Misión</button>
+   <button onclick="sugerir('¿Qué es el Claustro Mayor?')">Claustro Mayor</button>
+   <button onclick="sugerir('¿Cuáles son las funciones del Rector?')">Funciones del Rector</button>
+   <button onclick="sugerir('¿Cuáles son los derechos de los estudiantes?')">Derechos estudiantiles</button>
+   <button onclick="sugerir('¿Qué establece sobre la autonomía universitaria?')">Autonomía</button>
+   <button onclick="sugerir('¿Cuáles son los órganos de gobierno?')">Órganos de gobierno</button>
+   <button onclick="sugerir('¿Qué establece sobre la investigación?')">Investigación</button>
+  </div>
+ </div>
+
+ <div id="chat">
+  <div class="mensaje bot">
+   ¡Hola! Soy el asistente inteligente de la UASD.
+   Puedo ayudarte a consultar el Estatuto Orgánico.
+   ¿Cuál es tu pregunta?
+  </div>
+ </div>
+
+ <div class="escribir">
+  <input id="pregunta" placeholder="Escribe tu pregunta aquí..."
+  onkeydown="if(event.key==='Enter') enviar()">
+  <button class="enviar" id="boton" onclick="enviar()">Enviar</button>
+ </div>
+</div>
+
+<footer>
+Proyecto final académico | Universidad Autónoma de Santo Domingo
+</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const campo=document.getElementById("pregunta");
+const boton=document.getElementById("boton");
+
+function agregar(texto,tipo){
+ const div=document.createElement("div");
+ div.className="mensaje "+tipo;
+ div.textContent=texto;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function sugerir(texto){
+ campo.value=texto;
+ enviar();
+}
+
+async function enviar(){
+ const pregunta=campo.value.trim();
+ if(!pregunta || boton.disabled)return;
+
+ agregar(pregunta,"usuario");
+ campo.value="";
+ boton.disabled=true;
+ boton.textContent="...";
+
+ const espera=document.createElement("div");
+ espera.className="mensaje bot";
+ espera.textContent="Consultando el Estatuto Orgánico...";
+ chat.appendChild(espera);
+ chat.scrollTop=chat.scrollHeight;
+
+ try{
+  const respuesta=await fetch("/preguntar",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({pregunta})
+  });
+
+  const datos=await respuesta.json();
+  espera.textContent=datos.respuesta || datos.error || "No se obtuvo respuesta.";
+
+ }catch(error){
+  espera.textContent="No se pudo conectar con el servidor. Verifica que esté funcionando.";
+ }
+
+ boton.disabled=false;
+ boton.textContent="Enviar";
+ chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
